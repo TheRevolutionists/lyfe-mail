@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
-default-run = "mailcraft"
+default-run = "lyfe-mail"
 description = "Lyfe Mail desktop app"
 
 [lints]
@@ -222,3 +222,8 @@ rfd = { workspace = true }
 # being written (egui's own clipboard carries text only). Already in the tree: egui's window
 # layer copies text through it.
 arboard = { version = "3.7", default-features = false, features = ["image-data"] }
+
+# The program is lyfe-mail.exe (Lyfe Studio name); the package keeps its name.
+[[bin]]
+name = "lyfe-mail"
+path = "src/main.rs"
