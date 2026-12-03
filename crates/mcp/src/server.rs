@@ -205,7 +205,7 @@ impl Server {
                 Ok(json!({
                     "protocolVersion": version,
                     "capabilities": {"tools": {}, "resources": {}},
-                    "serverInfo": {"name": "mailcraft", "title": "Lyfe Mail", "version": env!("CARGO_PKG_VERSION"), "websiteUrl": "https://lyfesynch.com"},
+                    "serverInfo": {"name": "mailcraft", "title": "Lyfe Mail", "version": env!("CARGO_PKG_VERSION"), "websiteUrl": "https://github.com/TheRevolutionists/lyfe-mail"},
                     "instructions": format!(
                         "{INSTRUCTIONS} Backend: {}. Project: https://lyfesynch.com",
                         self.backend.describe()
