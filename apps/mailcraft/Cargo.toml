@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
-default-run = "mailcraft"
+default-run = "lyfe-mail"
 description = "Lyfe Mail desktop app"
 
 [lints]
@@ -12,6 +12,7 @@ workspace = true
 
 [dependencies]
 mailcraft-time = { workspace = true }
+mailcraft-i18n = { workspace = true }
 mailcraft-model = { workspace = true }
 mailcraft-engine = { workspace = true }
 mailcraft-mime-model = { workspace = true }
@@ -31,6 +32,8 @@ mailcraft-control-key = { workspace = true }
 mailcraft-net = { workspace = true }
 # Exchange server accounts (#252): the requests and the readers of the answers; the HTTPS is `mailcraft-net`'s.
 mailcraft-ews = { workspace = true }
+# JMAP accounts (M6): the client, without I/O; the HTTPS is `mailcraft-net`'s.
+mailcraft-jmap = { workspace = true }
 # OpenPGP keys kept in GnuPG (#30): the conversation with gpg-agent; finding and opening its socket is `gpg_agent.rs`.
 mailcraft-assuan = { workspace = true }
 # Digital signatures made at Send (#30 part 5): the signed layout, CMS and OpenPGP signatures.
@@ -83,7 +86,7 @@ winresource = "0.1.34"
 [target.'cfg(target_os = "macos")'.dependencies]
 # Finder double-click, Open With, Dock drops and `open -a Lyfe Mail note.eml` arrive as a
 # kAEOpenDocuments Apple event, which winit 0.30 doesn't handle. This audited crate (also used by
-# Lyfe Write, Lyfe PDF and PhotoCraft) registers the handler (Objective-C interop needs unsafe,
+# Lyfe Write, Lyfe PDF and Lyfe Photo) registers the handler (Objective-C interop needs unsafe,
 # which our workspace forbids) behind a safe API. Pinned exactly: review the diff before bumping.
 fmv-macos-events = "=0.1.0"
 # The menu bar at the top of the screen (`menubar.rs`, #253), made natively from the commands'
@@ -165,6 +168,10 @@ windows = { version = "0.62", features = [
 # A `.p12` goes to the Windows Runtime's import as base64 text (`key_holders/windows_store.rs`).
 base64 = { workspace = true }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+# Read only the GOA introspection shape before requesting Account/Mail metadata.
+quick-xml = { workspace = true }
+
 [target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies]
 # Probe X11 before choosing it for close-to-tray, so a stale DISPLAY keeps native Wayland.
 # Already part of winit's X11 backend; the pure Rust connector performs authentication too.
@@ -222,3 +229,8 @@ rfd = { workspace = true }
 # being written (egui's own clipboard carries text only). Already in the tree: egui's window
 # layer copies text through it.
 arboard = { version = "3.7", default-features = false, features = ["image-data"] }
+
+# The program is lyfe-mail.exe (Lyfe Studio name); the package keeps its name.
+[[bin]]
+name = "lyfe-mail"
+path = "src/main.rs"

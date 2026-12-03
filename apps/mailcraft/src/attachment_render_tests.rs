@@ -28,7 +28,7 @@ fn the_artcraft_launchers_folder_is_searched_after_the_one_installed_by_hand() {
     assert_eq!(installed_under(&roots, "Lyfe PDF", "pdfcraft-cli.exe"), Some(launcher));
     let by_hand = place(second.path().join("Lyfe PDF"));
     assert_eq!(installed_under(&roots, "Lyfe PDF", "pdfcraft-cli.exe"), Some(by_hand));
-    assert_eq!(installed_under(&roots, "PhotoCraft", "photocraft-cli.exe"), None);
+    assert_eq!(installed_under(&roots, "Lyfe Photo", "photocraft-cli.exe"), None);
 }
 
 #[test]

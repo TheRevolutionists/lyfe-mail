@@ -21,7 +21,7 @@ const MAX_INFO_BYTES: u64 = 64 * 1024;
 /// Expose the detected native helpers and reserve one renderer slot per window.
 pub(crate) fn service(ctx: &egui::Context) -> Option<Host> {
     let pdf = executable("MAILCRAFT_PDFCRAFT_CLI", "Lyfe PDF", "pdfcraft-cli");
-    let photo = executable("MAILCRAFT_PHOTOCRAFT_CLI", "PhotoCraft", "photocraft-cli");
+    let photo = executable("MAILCRAFT_PHOTOCRAFT_CLI", "Lyfe Photo", "photocraft-cli");
     if pdf.is_none() && photo.is_none() {
         return None;
     }

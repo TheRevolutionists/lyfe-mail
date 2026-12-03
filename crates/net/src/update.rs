@@ -343,7 +343,7 @@ mod tests {
         (url, served)
     }
 
-    const RENAMED_REPO: &str = "https://github.com/UCSLabs/mailcraft";
+    const RENAMED_REPO: &str = "https://github.com/TheRevolutionists/lyfe-mail";
 
     fn release_under(owner: &str, tag: &str) -> Vec<u8> {
         let mut release = release_of(tag);
