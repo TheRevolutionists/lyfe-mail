@@ -14007,6 +14007,11 @@ msgid "Paste takes no parameters: it puts what was copied or cut where a time is
 msgstr "A Beillesztés nem fogad paramétert: oda teszi a másoltat vagy kivágottat, ahol időpont van kiválasztva"
 
 #. interface
+#: crates/ui-egui/src/account_setup.rs
+msgid "Paste your Google app password"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "Pattern"

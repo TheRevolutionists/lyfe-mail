@@ -14049,6 +14049,11 @@ msgid "Paste takes no parameters: it puts what was copied or cut where a time is
 msgstr "Lipirea nu primește parametri: pune ce s-a copiat sau decupat acolo unde este aleasă o oră"
 
 #. interface
+#: crates/ui-egui/src/account_setup.rs
+msgid "Paste your Google app password"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "Pattern"

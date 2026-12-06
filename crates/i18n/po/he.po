@@ -14029,6 +14029,11 @@ msgid "Paste takes no parameters: it puts what was copied or cut where a time is
 msgstr "הדבקה אינה מקבלת פרמטרים: היא מציבה את מה שהועתק או נגזר במקום שבו נבחרה שעה"
 
 #. interface
+#: crates/ui-egui/src/account_setup.rs
+msgid "Paste your Google app password"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "Pattern"

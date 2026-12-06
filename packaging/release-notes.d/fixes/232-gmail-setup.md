@@ -1,0 +1,1 @@
+- Gmail setup links directly to Google's App passwords page and accepts app passwords pasted with Google's spacing. [#232](https://github.com/UCSLabs/mailcraft/issues/232)

@@ -78,16 +78,17 @@ fn missing_google_registration_shows_app_password_and_no_dead_sign_in_button() {
 
     assert_eq!(page(&h), Some(Page::Password));
     assert!(!h.state().google_registration_ready());
-    assert!(says(&h, "Google sign-in is not configured"));
+    assert!(says(&h, "Open Google's App passwords page"));
     // Check controls separately from the explanatory notice.
     assert!(h.query_by_role_and_label(Role::Button, "Use an app password instead").is_none());
     assert!(h.query_by_role_and_label(Role::Button, "Sign in with Google").is_none());
     h.get_by_role(Role::PasswordInput).focus();
     h.run_steps(2);
-    type_text(&mut h, TYPED);
+    type_text(&mut h, "abcd efgh ijkl mnop");
     click(&mut h, "Connect");
     assert_eq!(page(&h), Some(Page::Checking));
     assert_eq!(checked.lock().unwrap().len(), 1);
+    assert_eq!(checked.lock().unwrap()[0].1, "abcdefghijklmnop");
     assert!(checked.lock().unwrap()[0].0.oauth.is_none());
 }
 
@@ -135,7 +136,7 @@ fn oauth_unavailable_google_app_password_fallback_completes_without_oauth_tokens
     connect_manually(&mut h);
     click(&mut h, "Google");
     assert_eq!(page(&h), Some(Page::Password));
-    assert!(says(&h, "Google sign-in is not configured"));
+    assert!(says(&h, "Open Google's App passwords page"));
     assert!(!says(&h, "Sign in with Google"));
 
     type_password(&mut h);

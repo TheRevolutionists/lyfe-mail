@@ -1472,6 +1472,13 @@ impl AccountSetup {
             self.settings_open = true;
             return;
         };
+        if self.new_google_password() {
+            // Google displays app passwords in groups. Keep other passwords verbatim.
+            let letters = self.password.0.bytes().filter(|b| !b.is_ascii_whitespace());
+            if letters.clone().count() == 16 && letters.clone().all(|b| b.is_ascii_alphabetic()) {
+                self.password.0.retain(|c| !c.is_ascii_whitespace());
+            }
+        }
         // The field goes out of view; what it kept between frames goes with it.
         if let Some(ctx) = &self.ctx {
             forget_field(ctx);
@@ -2193,19 +2200,17 @@ impl AccountSetup {
     /// exists until the owner chooses the app-password alternative; older accounts are not
     /// sent through this page when they are merely opened for editing.
     fn google_oauth_first(&self, app: &MailApp) -> bool {
-        self.edit.is_none()
-            && self.oauth.is_none()
-            && self.incoming.host.trim().eq_ignore_ascii_case("imap.gmail.com")
-            && app.services.sign_in.is_some()
-            && app.google_registration_ready()
-            && !self.google_app_password_selected
+        self.new_google_password() && app.services.sign_in.is_some() && app.google_registration_ready() && !self.google_app_password_selected
+    }
+
+    fn new_google_password(&self) -> bool {
+        self.edit.is_none() && self.oauth.is_none() && self.incoming.host.trim().eq_ignore_ascii_case("imap.gmail.com")
     }
 
     fn password_page(&mut self, app: &MailApp, ui: &mut Ui, pass: &mut Pass) -> Option<Action> {
         let t = pass.t;
         let asks = app.services.test_account.is_some() || app.services.sync.is_some();
-        let google_password = self.edit.is_none() && self.oauth.is_none() && self.incoming.host.trim().eq_ignore_ascii_case("imap.gmail.com");
-        let google = google_password && app.services.sign_in.is_some();
+        let google_password = self.new_google_password();
         let configured = app.google_registration_ready();
         let oauth_first = self.google_oauth_first(app);
         let title = if self.service.is_empty() {
@@ -2290,27 +2295,25 @@ impl AccountSetup {
                     change_method = Some(Action::GooglePassword);
                 }
             } else {
-                if google {
-                    if !configured {
-                        note(ui, tl!("Google sign-in is not configured for this build. Use an app password instead."), t.orange);
-                    } else {
-                        if button(ui, tl!("Use Google sign-in instead"), false, true).clicked() {
-                            change_method = Some(Action::GooglePreferSignIn);
-                        }
-                        if self.google_testers_only {
-                            note(ui, google_testers_note(), t.text_dim);
-                        }
+                if google_password && configured && app.services.sign_in.is_some() {
+                    if button(ui, tl!("Use Google sign-in instead"), false, true).clicked() {
+                        change_method = Some(Action::GooglePreferSignIn);
+                    }
+                    if self.google_testers_only {
+                        note(ui, google_testers_note(), t.text_dim);
                     }
                 }
-                if google_password {
+                if asks && google_password {
                     note(ui, tl!("Use a Google app password, not your everyday Google account password."), t.text_dim);
+                    ui.hyperlink_to(tl!("Open Google's App passwords page"), GOOGLE_APP_PASSWORDS);
                     disclosure(ui, tl!("How do I make an app password?"), &mut self.app_password_steps, &t);
                     if self.app_password_steps {
                         indented(ui, |ui| google_app_password_steps(ui, &t));
                     }
                 }
                 if asks {
-                    self.password_field(ui, pass, app.secret_watch(), "");
+                    let hint = if google_password { tl!("Paste your Google app password") } else { "" };
+                    self.password_field(ui, pass, app.secret_watch(), hint);
                     note(ui, kept_where(app), t.text_dim);
                 } else {
                     note(ui, tl!("This build can't connect to mail servers. The account can still be added."), t.text_dim);
@@ -2323,7 +2326,7 @@ impl AccountSetup {
             }
         });
         problem(ui, &self.error);
-        if self.app_passwords && !oauth_first && !google {
+        if self.app_passwords && !oauth_first && !google_password {
             egui::Frame::NONE.inner_margin(Margin { left: PAD, right: PAD, top: 0, bottom: 0 }).show(ui, |ui| {
                 ui.hyperlink(GOOGLE_APP_PASSWORDS);
             });
@@ -2918,7 +2921,6 @@ fn google_app_password_steps(ui: &mut Ui, t: &Tokens) {
         tl!("2. Open Google's App passwords page, sign in to the account you are adding, type a name such as Lyfe Mail and press Create."),
         t.text_dim,
     );
-    ui.hyperlink_to(tl!("Open Google's App passwords page"), GOOGLE_APP_PASSWORDS);
     note(ui, tl!("3. Copy the 16-letter password Google shows, which it shows only once, and paste it here."), t.text_dim);
     note(
         ui,
@@ -3787,7 +3789,7 @@ mod tests {
         type_password(&mut h);
         press(&mut h, Key::Enter);
         assert_eq!(page(&h), Some(Page::Password));
-        assert!(says(&h, "Google didn't accept the password") && says(&h, GOOGLE_APP_PASSWORDS) && !says(&h, "[ALERT]"));
+        assert!(says(&h, "Google didn't accept the password") && says(&h, "Open Google's App passwords page") && !says(&h, "[ALERT]"));
         // Going back clears it.
         click(&mut h, "Back");
         assert!(wizard(&h).is_some_and(|w| !w.app_passwords));
